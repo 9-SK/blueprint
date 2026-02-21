@@ -1082,6 +1082,27 @@ Any issues should go to @alexren."
     upload_to_airtable!
   end
 
+  private
+
+  def links_must_be_http_or_https
+    %i[repo_link demo_link].each do |attr|
+      val = send(attr).to_s.strip
+      next if val.blank?
+      begin
+        uri = URI.parse(val)
+      rescue URI::InvalidURIError
+        errors.add(attr, "is not a valid URL")
+        next
+      end
+      unless uri.scheme.in?(%w[http https])
+        errors.add(attr, "must be http(s) URL")
+      end
+    end
+  end
+    # Upload build review data to Airtable
+    upload_to_airtable!
+  end
+
   def notify_slack_on_submission!
     SlackProjectSubmissionJob.perform_later(id)
   end

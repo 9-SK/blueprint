@@ -70,7 +70,7 @@ module MarkdownHelper
       renderer = GuidesLinkRenderer.new(
         with_toc_data: true,
         hard_wrap: true,
-        filter_html: false,
+        filter_html: true,                     # strip any raw <tags>
         prettify: true,
         base_url: base_url
       )
@@ -89,6 +89,9 @@ module MarkdownHelper
 
     processed = preprocess_checkboxes(text)
     processed = preprocess_callouts(processed, @__markdown_renderer)
+    # the Redcarpet renderer output may include tags for formatting
+    # (p, em, etc).  since we've enabled filter_html above it will never
+    # contain attacker-supplied tags, so marking safe is fine.
     @__markdown_renderer.render(processed).html_safe
   end
 

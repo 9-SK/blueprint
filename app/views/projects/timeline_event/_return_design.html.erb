@@ -8,7 +8,7 @@
     </div>
     <div class="timeline-journal">
        <% if event[:feedback].present? %>
-         <div class="markdown"><%= render_markdown(event[:feedback]) %></div>
+         <div class="markdown"><%= sanitize(render_markdown(event[:feedback])) %></div>
        <% end %>
       <% if event[:tier_override].present? %>
         <p><strong>Recommended tier:</strong> <%= event[:tier_override] %></p>

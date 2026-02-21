@@ -39,3 +39,17 @@ class DesignReviewTest < ActiveSupport::TestCase
   #   assert true
   # end
 end
+
+class DesignReviewTest < ActiveSupport::TestCase
+  test "feedback tags are stripped before save" do
+    review = DesignReview.new(
+      project: projects(:one),
+      reviewer: users(:one),
+      result: :returned,
+      feedback: "<script>alert(1)</script><b>hello</b>"
+    )
+    assert review.valid?
+    review.save!
+    assert_equal "alert(1)hello", review.feedback
+  end
+end

@@ -86,6 +86,10 @@ class BuildReview < ApplicationRecord
   validates :tier_override, inclusion: { in: 1..5 }, allow_nil: true
   validates :hours_override, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
 
+  # strip any HTML tags from feedback before it is persisted; reviewers are
+  # trusted but their comments are shown on public pages.
+  before_validation :sanitize_feedback
+
   before_validation :set_default_tier_override, on: :create
   before_create :freeze_project_state
   after_save :finalize_on_approve, if: -> { saved_change_to_result? && approved? && !invalidated? }
@@ -100,6 +104,13 @@ class BuildReview < ApplicationRecord
     when 1 then 1.5
     else 0.8
     end
+  end
+
+  private
+
+  def sanitize_feedback
+    return unless feedback.present? && feedback_changed?
+    self.feedback = ActionController::Base.helpers.strip_tags(feedback.to_s)
   end
 
   def self.tier_options_with_multipliers

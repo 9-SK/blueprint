@@ -83,6 +83,8 @@ class DesignReview < ApplicationRecord
   validates :hours_override, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validates :result, presence: true
 
+  before_validation :sanitize_feedback
+
   has_many :journal_entries, as: :review, dependent: :nullify
 
   before_create :freeze_project_state
@@ -141,6 +143,13 @@ class DesignReview < ApplicationRecord
 
   def associate_journal_entries!(up_to: nil)
     journal_entries_to_associate(up_to: up_to).update_all(review_id: id, review_type: "DesignReview")
+  end
+
+  private
+
+  def sanitize_feedback
+    return unless feedback.present? && feedback_changed?
+    self.feedback = ActionController::Base.helpers.strip_tags(feedback.to_s)
   end
 
   private

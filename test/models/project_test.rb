@@ -57,3 +57,19 @@ class ProjectTest < ActiveSupport::TestCase
   #   assert true
   # end
 end
+
+class ProjectTest < ActiveSupport::TestCase
+  test "repo_link and demo_link must be http or https" do
+    p = projects(:one)
+
+    p.repo_link = "javascript:alert(1)"
+    p.demo_link = "data:text/html,foo"
+    refute p.valid?
+    assert_match /must be http\(s\)/, p.errors[:repo_link].join(" ")
+    assert_match /must be http\(s\)/, p.errors[:demo_link].join(" ")
+
+    p.repo_link = "https://example.com"
+    p.demo_link = "http://foo"
+    assert p.valid?
+  end
+end
